@@ -1,0 +1,27 @@
+# Xcode
+*.xcodeproj
+*.xcworkspace
+xcshareddata/
+*.xcuserstate
+DerivedData/
+*.pbxuser
+*.mode1v3
+*.perspectivev3
+*.xccheckout
+*.moved-aside
+*.xcscmblueprint
+*.xcscmblueprintx
+
+# Swift Package Manager
+.build/
+.swiftpm/
+*.xcodeproj/project.xcworkspace
+!*.xcodeproj/project.xcworkspace/contents.xcworkspacedata
+
+# macOS
+.DS_Store
+
+# Database
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
