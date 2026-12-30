@@ -159,7 +159,7 @@ struct QuickActionButton: View {
 struct RecipesView: View {
     @State private var recipes: [Recipe] = []
     @State private var searchText = ""
-    @State private var showingImportExcel = false
+    @State private var showingImportCSV = false
     @State private var showingAddManual = false
 
     var filteredRecipes: [Recipe] {
@@ -176,8 +176,8 @@ struct RecipesView: View {
                 TextField("Rechercher une recette...", text: $searchText)
                     .textFieldStyle(.roundedBorder)
 
-                Button("Importer Excel") {
-                    showingImportExcel = true
+                Button("Importer CSV") {
+                    showingImportCSV = true
                 }
 
                 Button("Ajouter manuellement") {
@@ -224,8 +224,8 @@ struct RecipesView: View {
         .onAppear {
             loadRecipes()
         }
-        .sheet(isPresented: $showingImportExcel) {
-            ExcelImportView()
+        .sheet(isPresented: $showingImportCSV) {
+            ImportCSVView()
         }
         .sheet(isPresented: $showingAddManual) {
             ManualRecipeView()
@@ -243,23 +243,23 @@ struct RecipesView: View {
     }
 }
 
-// MARK: - Import Excel
+// MARK: - Import CSV
 
-struct ExcelImportView: View {
+struct ImportCSVView: View {
     @Environment(\.dismiss) var dismiss
     @State private var selectedFileURL: URL?
-    @State private var importResult: ExcelImportResult?
+    @State private var importResult: ImportResult?
     @State private var selectedColumn = 0
     @State private var isImporting = false
     @State private var errorMessage: String?
 
     var body: some View {
         VStack(spacing: 20) {
-            Text("Importer depuis Excel")
+            Text("Importer depuis CSV")
                 .font(.title.bold())
 
             if selectedFileURL == nil {
-                Button("Sélectionner un fichier .xlsx") {
+                Button("Sélectionner un fichier .csv") {
                     selectFile()
                 }
                 .buttonStyle(.borderedProminent)
@@ -280,7 +280,7 @@ struct ExcelImportView: View {
                         .pickerStyle(.menu)
                         .frame(maxWidth: 300)
 
-                        List(Array(result.previewRows.prefix(5))) { row in
+                        List(Array(result.previewRows.prefix(5)).enumerated(), id: \.offset) { _, row in
                             Text(row.joined(separator: " | "))
                                 .font(.caption)
                                 .foregroundColor(.secondary)
@@ -312,7 +312,7 @@ struct ExcelImportView: View {
 
     private func selectFile() {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.spreadsheet]
+        panel.allowedContentTypes = [.commaSeparatedText, .text]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
 
@@ -326,7 +326,7 @@ struct ExcelImportView: View {
         guard let url = selectedFileURL else { return }
 
         do {
-            let service = ExcelImportService()
+            let service = ImportService()
             importResult = try service.inspect(fileURL: url)
             errorMessage = nil
         } catch {
@@ -340,7 +340,7 @@ struct ExcelImportView: View {
 
         DispatchQueue.global().async {
             do {
-                let service = ExcelImportService()
+                let service = ImportService()
                 let dishNames = try service.importDishNames(
                     from: url,
                     columnIndex: selectedColumn

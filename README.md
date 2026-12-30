@@ -5,7 +5,7 @@ Application macOS native (Swift + SwiftUI + SQLite) pour planifier les repas fam
 ## Fonctionnalités (MVP)
 
 - **Bibliothèque de recettes** : consultation, ajout manuel, édition
-- **Import Excel** : import de noms de plats depuis un fichier `.xlsx` avec détection de doublons
+- **Import CSV** : import de noms de plats depuis un fichier `.csv` avec détection de doublons
 - **Générateur de menus** : génération de 10 repas avec contraintes strictes :
   - Exactement 5 repas végétariens
   - Au moins 1 repas fun
@@ -20,8 +20,8 @@ Application macOS native (Swift + SwiftUI + SQLite) pour planifier les repas fam
 | UI | SwiftUI (macOS 13+) |
 | Logique métier | Swift 5.9 |
 | Base de données | SQLite via GRDB |
-| Import Excel | ZIPFoundation + parsing XML |
-| Extraction web | Kanna (HTML parsing) — module futur |
+| Import CSV | Parsing CSV natif |
+| Extraction web | Module futur |
 
 ## Arborescence du projet
 
@@ -36,7 +36,7 @@ meal-planner/
 │   │       ├── DatabaseService.swift      # Gestion SQLite (GRDB)
 │   │       ├── MenuGeneratorService.swift # Moteur de génération de menus
 │   │       ├── ShoppingListService.swift  # Liste de courses consolidée
-│   │       └── ExcelImportService.swift   # Import .xlsx
+│   │       └── ImportService.swift        # Import CSV
 │   └── MealPlannerApp/                    # Application SwiftUI
 │       └── AppView.swift                  # Vues et point d'entrée
 ├── Tests/
@@ -82,13 +82,10 @@ swift run MealPlanner
 4. **File > Add Files to "MealPlanner"...** et sélectionnez :
    - Le dossier `Sources/MealPlannerCore`
    - Le dossier `Sources/MealPlannerApp`
-5. Ajoutez les packages dependencies :
+5. Ajoutez la package dependency :
    - **File > Add Package Dependencies...**
-   - Ajoutez :
-     - `https://github.com/AtelierScala/GRDB.swift.git`
-     - `https://github.com/tid-kijyun/Kanna.git`
-     - `https://github.com/zurschneider/ZIPFoundation.git`
-6. Dans les settings de la cible, liez les packages à la cible `MealPlanner`
+   - Ajoutez : `https://github.com/groue/GRDB.swift.git`
+6. Dans les settings de la cible, liez le package à la cible `MealPlanner`
 7. **Product > Build** (⌘B) puis **Product > Run** (⌘R)
 
 ### Créer un fichier .app installable
@@ -127,10 +124,10 @@ Tables créées :
 3. **Soupe hivernale** : entre le 1er nov et le 31 mars, au moins 1 soupe constituant un repas complet
 4. **Temps quotidien** : avertissement si une recette dépasse 30 min de préparation active
 
-### Import Excel
+### Import CSV
 
-- Lecture des fichiers `.xlsx` (format OpenXML)
-- Détection des en-têtes de colonnes
+- Lecture des fichiers `.csv` (séparateurs : virgule, point-virgule, tabulation)
+- Détection automatique du séparateur
 - Prévisualisation des données
 - Sélection de la colonne contenant les noms de plats
 - Détection des doublons (réimport sans duplication)
@@ -163,7 +160,7 @@ swift test
 
 ## Limitations connues (MVP)
 
-- L'import Excel supporte les fichiers `.xlsx` simples (un onglet)
+- L'import supporte les fichiers `.csv` simples
 - L'extraction web par URL n'est pas encore implémentée
 - Le batch cooking intelligent n'est pas encore implémenté
 - Les vues Menus, Courses et Réglages sont des placeholders
